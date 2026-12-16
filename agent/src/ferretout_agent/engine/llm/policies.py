@@ -3,14 +3,21 @@
 from typing import Any
 
 
-def add_cache_markers(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """캐시 지점(cache_control)을 붙인다.
+def cache_options(model: str) -> dict[str, Any]:
+    """litellm.completion에 넘길 캐시 옵션을 만든다. (HolmesGPT와 같은 방식)
 
-    지원 여부는 확인하지 않는다. 지원되지 않는 제공자에서는 무시될 뿐이다.
+    마지막 메시지에 캐시 지점을 붙이도록 litellm에게 맡긴다(cache_control_injection_points).
+    Gemini는 캐시와 system·도구를 함께 보내면 요청을 거부하므로 Gemini 경로에서는 붙이지 않는다.
     """
-    raise NotImplementedError
+    if _is_gemini_route(model):
+        return {}
+    return {"cache_control_injection_points": [{"location": "message", "index": -1}]}
 
 
-def ensure_tool_support(model: str) -> None:
-    """모델이 도구 호출을 지원하는지 확인한다. 지원하지 않으면 예외를 던져 시작을 막는다."""
-    raise NotImplementedError
+def _is_gemini_route(model: str) -> bool:
+    """Google의 Gemini API로 가는 모델인지. Vertex AI에 올라간 Claude 등은 Gemini가 아니다."""
+    if model.startswith("gemini/"):
+        return True
+    if model.startswith(("vertex_ai/", "vertex_ai_beta/")):
+        return "gemini" in model.split("/", 1)[1].lower()
+    return False
