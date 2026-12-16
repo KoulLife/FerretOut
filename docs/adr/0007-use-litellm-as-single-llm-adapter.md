@@ -32,13 +32,20 @@ OpenAI SDK + `base_url` 방식은 단순하지만, Bedrock·Vertex 같은 클라
 ### 중간 계층이 맡을 일
 LiteLLM은 번역만 해 주고, 아래 일은 우리에게 남긴다.
 
-| 일 | 정책 |
-|---|---|
-| 캐싱 | 지원 여부를 확인하지 않고 캐시 지점을 항상 붙인다. 지원되지 않으면 무시될 뿐이다. 실제 적중 여부는 응답의 캐시 토큰 수로 기록한다 |
-| 모르는 파라미터 | `drop_params`로 자동으로 뺀다 |
-| 도구 호출 | 에이전트에 꼭 필요하므로, 서버 시작 시 `supports_function_calling()`으로 한 번 확인하고 안 되면 시작하지 않는다 |
-| thinking | 켤지, 얼마나 할지는 우리 정책으로 정한다. Claude는 도구를 쓸 때 이전 thinking 블록을 그대로 돌려보내야 한다 |
-| 가격표에 없는 모델 | 직접 등록한다 |
+| 일 | 정책 | 코드 |
+|---|---|---|
+| 캐싱 | 마지막 메시지에 캐시 지점을 붙이도록 litellm에 맡긴다(`cache_control_injection_points`). **Gemini 경로는 붙이지 않는다.** Gemini는 캐시와 system·도구를 함께 보내면 무시하지 않고 거부한다. 다른 제공자는 지원하면 쓰고 아니면 무시한다. 실제 적중 여부는 응답의 캐시 토큰 수(`Usage.cache_read_tokens`, `cache_write_tokens`)로 기록한다 | `policies.cache_options` |
+| 모르는 파라미터 | `drop_params`로 자동으로 뺀다 | `LiteLLMProvider.chat` |
+| 도구 호출 | **지원 여부를 미리 확인하지 않는다.** litellm이 모르는 모델(사내·온프레미스 모델)은 `supports_function_calling()`이 `False`를 돌려줘서, 확인하면 실제로 지원해도 시작을 막게 된다. 정말 지원하지 않으면 첫 호출에서 오류가 난다 | 없음 |
+| thinking | `reasoning_effort` 설정이 있을 때만 켠다. 응답의 `reasoning_content`와 `thinking_blocks`는 기록에 남겨 다음 요청에 그대로 다시 보낸다. Claude thinking + 도구 왕복은 `litellm.modify_params = True`로 litellm이 맞춘다 | `LiteLLMProvider` |
+| 오류 | litellm 오류를 루프의 대응 방식으로 나눈다: `RateLimited`, `ContextTooLong`, `ProviderUnavailable`, `InvalidConfig`, `ContentBlocked`, 나머지는 `LLMError` | `errors.from_litellm` |
+| 가격표에 없는 모델 | 직접 등록한다 (아직 구현하지 않음) | |
+
+캐싱, 도구 호출 확인, thinking 다시 보내기, `modify_params`는 HolmesGPT와 같은 방식이다.
+
+#### 처음 결정에서 바뀐 것 (2026-12-16, 구현하면서)
+- **캐싱:** "항상 붙인다, 지원 안 되면 무시될 뿐" → Gemini는 거부하므로 **Gemini만 제외**한다.
+- **도구 호출:** "시작할 때 확인하고 안 되면 시작하지 않는다" → **확인하지 않는다.** 온프레미스 모델을 쓸 수 있어야 한다는 기준 2(호환성) 때문이다.
 
 ### 성능 메모
 비용은 대부분 `import litellm` 시점(대략 수 초)에 든다. 호출당 오버헤드는 ms 수준이라 LLM 응답 시간에 비하면 작다. 숫자는 직접 확인한 값이 아니므로 스파이크로 잴 예정이다.
@@ -61,4 +68,6 @@ LiteLLM은 번역만 해 주고, 아래 일은 우리에게 남긴다.
 - 재시도·대체 모델: https://docs.litellm.ai/docs/completion/reliable_completions
 - Claude의 OpenAI 호환 API 제약: https://docs.claude.com/en/api/openai-sdk
 - Gemini의 OpenAI 호환 API: https://ai.google.dev/gemini-api/docs/openai
+- HolmesGPT의 캐시·Gemini 예외·`modify_params`·도구 전달: https://github.com/HolmesGPT/holmesgpt/blob/07e57dc/holmes/core/llm.py (`_is_gemini_route`, `completion`)
+- HolmesGPT가 응답 메시지를 통째로 기록에 넣는 부분: https://github.com/HolmesGPT/holmesgpt/blob/07e57dc/holmes/core/tool_calling_llm.py
 <!-- TODO: 직접 열어서 확인한 링크만 남긴다 -->
