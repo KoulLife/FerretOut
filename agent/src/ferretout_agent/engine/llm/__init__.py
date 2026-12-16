@@ -4,7 +4,9 @@
 """
 
 from ferretout_agent.engine.llm.errors import (
+    ContentBlocked,
     ContextTooLong,
+    InvalidConfig,
     LLMError,
     ProviderUnavailable,
     RateLimited,
@@ -22,7 +24,9 @@ from ferretout_agent.engine.llm.types import (
 
 __all__ = [
     "ChatResponse",
+    "ContentBlocked",
     "ContextTooLong",
+    "InvalidConfig",
     "LLMError",
     "LLMProvider",
     "LLMSettings",

@@ -7,7 +7,11 @@ authors = [
     { name = "dongik", email = "tomist0930@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "litellm==1.113.5",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+]
 
 [project.scripts]
 ferretout-agent = "ferretout_agent:main"
@@ -15,3 +19,8 @@ ferretout-agent = "ferretout_agent:main"
 [build-system]
 requires = ["uv_build>=0.13.8,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
