@@ -15,6 +15,7 @@
 | [0001](0001-use-python.md) | 주 언어로 Python을 쓴다 | 확정, 이유 작성 필요 |
 | [0002](0002-use-fastapi.md) | 웹 서버로 FastAPI를 쓴다 | 확정, 이유 작성 필요 |
 | [0003](0003-use-pydantic.md) | 데이터 검증·설정에 Pydantic을 쓴다 | 확정, 이유 작성 필요 |
-| [0004](0004-llm-provider-adapters.md) | LLM 호출은 공통 인터페이스 + 어댑터 3종 | 확정, 이유 작성 필요 |
+| [0004](0004-llm-provider-adapters.md) | LLM 호출은 공통 인터페이스 + 어댑터 3종 | 대체됨 → 0007 |
 | [0005](0005-split-agent-and-dashboard-services.md) | AI와 대시보드를 별도 서비스로, 안은 기능별로 | 확정, 기준·재검토 조건 작성 필요 |
 | [0006](0006-python-3-13-and-uv.md) | agent는 Python 3.13 + uv | 확정, 이유 작성 필요 |
+| [0007](0007-use-litellm-as-single-llm-adapter.md) | LLM 호출은 LiteLLM 단일 어댑터 + 중간 계층 | 확정 |
